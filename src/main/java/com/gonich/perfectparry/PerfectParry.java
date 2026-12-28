@@ -9,11 +9,12 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import com.gonich.perfectparry.config.PerfectParryConfig;
-import com.gonich.perfectparry.client.hud.ParryHud;
+import net.neoforged.fml.DistExecutor;
 import com.gonich.perfectparry.parry.ParryHandler;
 import com.gonich.perfectparry.shield.ShieldProtectionHandler;
 import com.gonich.perfectparry.enchantment.handler.ExplosiveBlockHandler;
 import com.gonich.perfectparry.enchantment.handler.ShieldCombatEnchantmentHandler;
+import com.gonich.perfectparry.network.ModNetworking;
 
 @Mod(PerfectParry.MODID)
 public class PerfectParry {
@@ -37,11 +38,8 @@ public class PerfectParry {
         ModAttributes.register(modEventBus);
 
         // Регистрация HUD только на клиенте
-        if (net.neoforged.fml.loading.FMLEnvironment.dist
-                == net.neoforged.api.distmarker.Dist.CLIENT) {
-
-            modEventBus.addListener(ParryHud::registerLayers);
-        }
+        DistExecutor.unsafeRunWhenOn(net.neoforged.api.distmarker.Dist.CLIENT,
+                () -> () -> modEventBus.addListener(com.gonich.perfectparry.client.hud.ParryHud::registerLayers));
 
         // Регистрация обработчика парирования
         NeoForge.EVENT_BUS.register(new ParryHandler());

@@ -1,8 +1,10 @@
 
-package com.gonich.perfectparry.enchantment.handler;
+package com.gonich.perfectparry.network;
 
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import com.gonich.perfectparry.client.hud.ParryHudState;
+import com.gonich.perfectparry.network.ParryStatePayload;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.DistExecutor;
 
 public class ModNetworking {
 
@@ -15,7 +17,7 @@ public class ModNetworking {
                 ParryStatePayload.STREAM_CODEC,
                 (payload, context) -> {
                     context.enqueueWork(() -> {
-                        ParryHudState.setCooldownTicks(payload.cooldownTicks());
+                        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.gonich.perfectparry.client.hud.ParryHudState.setCooldownTicks(payload.cooldownTicks()));
                     });
                 }
         );

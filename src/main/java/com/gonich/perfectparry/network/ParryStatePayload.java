@@ -1,6 +1,7 @@
 
-package com.gonich.perfectparry;
+package com.gonich.perfectparry.network;
 
+import com.gonich.perfectparry.PerfectParry;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

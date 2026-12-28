@@ -2,7 +2,7 @@
 package com.gonich.perfectparry.parry;
 
 import com.gonich.perfectparry.ModAttributes;
-import com.gonich.perfectparry.ParryStatePayload;
+import com.gonich.perfectparry.network.ParryStatePayload;
 import com.gonich.perfectparry.PerfectParry;
 import com.gonich.perfectparry.config.PerfectParryConfig;
 import com.gonich.perfectparry.shield.ShieldProtectionHandler;
