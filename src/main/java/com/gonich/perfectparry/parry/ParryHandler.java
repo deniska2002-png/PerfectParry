@@ -1,4 +1,3 @@
-
 package com.gonich.perfectparry.parry;
 
 import com.gonich.perfectparry.ModAttributes;
@@ -64,18 +63,12 @@ public class ParryHandler {
 
         UUID uuid = player.getUUID();
 
-        // Cannot start parrying during cooldown.
         if (!isCooldownReady(player)) {
             PARRY_START_TICKS.remove(uuid);
             return;
         }
 
-        // Remember when the shield was raised.
-        PARRY_START_TICKS.put(
-                uuid,
-                player.level().getGameTime()
-        );
-
+        PARRY_START_TICKS.put(uuid, player.level().getGameTime());
         ShieldProtectionHandler.setShieldProtection(player, 100);
     }
 
@@ -91,7 +84,6 @@ public class ParryHandler {
         }
 
         PARRY_START_TICKS.remove(player.getUUID());
-
         ShieldProtectionHandler.setShieldProtection(player, 0);
     }
 
@@ -103,17 +95,13 @@ public class ParryHandler {
             return false;
         }
 
-        // Read the current attribute value, including enchantment bonuses.
-        double windowTicks =
-                player.getAttributeValue(ModAttributes.PARRY_WINDOW);
+        double windowTicks = player.getAttributeValue(ModAttributes.PARRY_WINDOW);
 
         if (windowTicks <= 0.0D) {
             return false;
         }
 
-        long elapsedTicks =
-                player.level().getGameTime() - startTick;
-
+        long elapsedTicks = player.level().getGameTime() - startTick;
         return elapsedTicks >= 0 && elapsedTicks <= windowTicks;
     }
 
@@ -128,10 +116,7 @@ public class ParryHandler {
         return System.nanoTime() >= cooldownEnd;
     }
 
-    private static void scheduleCooldownSound(
-            ServerPlayer player,
-            long cooldownEnd
-    ) {
+    private static void scheduleCooldownSound(ServerPlayer player, long cooldownEnd) {
 
         MinecraftServer server = player.getServer();
 
@@ -144,10 +129,7 @@ public class ParryHandler {
                 TimeUnit.NANOSECONDS
         ).execute(() -> server.execute(() -> {
 
-            if (!PARRY_COOLDOWNS.remove(
-                    player.getUUID(),
-                    cooldownEnd
-            )) {
+            if (!PARRY_COOLDOWNS.remove(player.getUUID(), cooldownEnd)) {
                 return;
             }
 
@@ -170,15 +152,11 @@ public class ParryHandler {
         }));
     }
 
-    static void startCooldown(ServerPlayer player) {
+    public static void startCooldown(ServerPlayer player) {
 
         long cooldownEnd = System.nanoTime() + COOLDOWN_NANOS;
 
-        PARRY_COOLDOWNS.put(
-                player.getUUID(),
-                cooldownEnd
-        );
-
+        PARRY_COOLDOWNS.put(player.getUUID(), cooldownEnd);
         scheduleCooldownSound(player, cooldownEnd);
 
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
@@ -192,17 +170,12 @@ public class ParryHandler {
     }
 
     public static void markSuccessfulParry(ServerPlayer player) {
-
-        PARRY_SUCCESS_TICKS.put(
-                player.getUUID(),
-                player.level().getGameTime()
-        );
+        PARRY_SUCCESS_TICKS.put(player.getUUID(), player.level().getGameTime());
     }
 
     public static boolean consumeSuccessfulParry(ServerPlayer player) {
 
         Long tick = PARRY_SUCCESS_TICKS.remove(player.getUUID());
-
         return tick != null && tick == player.level().getGameTime();
     }
 
@@ -217,7 +190,6 @@ public class ParryHandler {
             return;
         }
 
-        // If parrying is unavailable, perform a normal shield block.
         if (!isCooldownReady(player) || !isParryWindowOpen(player)) {
 
             if (player.level() instanceof ServerLevel serverLevel) {
@@ -243,7 +215,6 @@ public class ParryHandler {
         event.setShieldDamage(0.0F);
 
         markSuccessfulParry(player);
-
         consumeParryWindow(player);
         startCooldown(player);
 
@@ -273,14 +244,9 @@ public class ParryHandler {
 
                 for (int i = 0; i < 16; i++) {
 
-                    double velocityX =
-                            (serverLevel.random.nextDouble() - 0.5) * 1.8;
-
-                    double velocityY =
-                            (serverLevel.random.nextDouble() - 0.5) * 1.8;
-
-                    double velocityZ =
-                            (serverLevel.random.nextDouble() - 0.5) * 1.8;
+                    double velocityX = (serverLevel.random.nextDouble() - 0.5) * 1.8;
+                    double velocityY = (serverLevel.random.nextDouble() - 0.5) * 1.8;
+                    double velocityZ = (serverLevel.random.nextDouble() - 0.5) * 1.8;
 
                     serverLevel.sendParticles(
                             ParticleTypes.ELECTRIC_SPARK,
@@ -295,14 +261,9 @@ public class ParryHandler {
                     );
                 }
 
-                double flashX =
-                        player.getX() + player.getLookAngle().x * 1.2;
-
-                double flashY =
-                        player.getEyeY() + player.getLookAngle().y * 1.2;
-
-                double flashZ =
-                        player.getZ() + player.getLookAngle().z * 1.2;
+                double flashX = player.getX() + player.getLookAngle().x * 1.2;
+                double flashY = player.getEyeY() + player.getLookAngle().y * 1.2;
+                double flashZ = player.getZ() + player.getLookAngle().z * 1.2;
 
                 serverLevel.sendParticles(
                         ParticleTypes.FLASH,
@@ -317,15 +278,11 @@ public class ParryHandler {
                 );
             }
 
-            // Retaliation only affects attackers within five blocks.
             if (attacker.distanceTo(player) <= 5.0D) {
 
                 double parryStrength = Math.max(
                         1.0,
-                        Math.min(
-                                1000.0,
-                                player.getAttributeValue(ModAttributes.PARRY_STRENGTH)
-                        )
+                        Math.min(1000.0, player.getAttributeValue(ModAttributes.PARRY_STRENGTH))
                 );
 
                 double horizontalMultiplier = parryStrength * 0.05;
@@ -333,11 +290,9 @@ public class ParryHandler {
 
                 double dx = attacker.getX() - player.getX();
                 double dz = attacker.getZ() - player.getZ();
-
                 double distance = Math.sqrt(dx * dx + dz * dz);
 
                 if (distance > 0.001D) {
-
                     dx /= distance;
                     dz /= distance;
 
@@ -352,10 +307,7 @@ public class ParryHandler {
 
                 float parryDamage = (float) Math.max(
                         1.0,
-                        Math.min(
-                                1000.0,
-                                player.getAttributeValue(ModAttributes.PARRY_DAMAGE)
-                        )
+                        Math.min(1000.0, player.getAttributeValue(ModAttributes.PARRY_DAMAGE))
                 );
 
                 attacker.hurt(
@@ -381,18 +333,13 @@ public class ParryHandler {
         );
     }
 
-    static void applyConfiguredEffect(LivingEntity attacker) {
+    public static void applyConfiguredEffect(LivingEntity attacker) {
 
         String effectIdString = PerfectParryConfig.PARRY_EFFECT.get();
-
-        ResourceLocation effectId =
-                ResourceLocation.tryParse(effectIdString);
+        ResourceLocation effectId = ResourceLocation.tryParse(effectIdString);
 
         if (effectId == null) {
-            PerfectParry.LOGGER.warn(
-                    "Invalid parry effect ID: {}",
-                    effectIdString
-            );
+            PerfectParry.LOGGER.warn("Invalid parry effect ID: {}", effectIdString);
             return;
         }
 
@@ -403,22 +350,12 @@ public class ParryHandler {
                 BuiltInRegistries.MOB_EFFECT.getHolder(effectKey);
 
         if (effect.isEmpty()) {
-            PerfectParry.LOGGER.warn(
-                    "Unknown parry effect: {}",
-                    effectIdString
-            );
+            PerfectParry.LOGGER.warn("Unknown parry effect: {}", effectIdString);
             return;
         }
 
-        int effectLevel = Math.max(
-                1,
-                Math.min(255, PerfectParryConfig.PARRY_EFFECT_LEVEL.get())
-        );
-
-        int effectDuration = Math.max(
-                1,
-                PerfectParryConfig.PARRY_EFFECT_DURATION.get()
-        );
+        int effectLevel = Math.max(1, Math.min(255, PerfectParryConfig.PARRY_EFFECT_LEVEL.get()));
+        int effectDuration = Math.max(1, PerfectParryConfig.PARRY_EFFECT_DURATION.get());
 
         attacker.addEffect(
                 new MobEffectInstance(
@@ -439,8 +376,7 @@ public class ParryHandler {
             return;
         }
 
-        Long invulnerabilityEnd =
-                PARRY_INVULNERABILITY.get(player.getUUID());
+        Long invulnerabilityEnd = PARRY_INVULNERABILITY.get(player.getUUID());
 
         if (invulnerabilityEnd == null) {
             return;
@@ -449,11 +385,8 @@ public class ParryHandler {
         long currentTick = player.level().getGameTime();
 
         if (currentTick < invulnerabilityEnd) {
-
             event.setNewDamage(0.0F);
-
         } else {
-
             PARRY_INVULNERABILITY.remove(player.getUUID());
         }
     }
