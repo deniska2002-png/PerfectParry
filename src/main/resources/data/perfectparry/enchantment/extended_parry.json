@@ -1,0 +1,35 @@
+{
+  "description": {
+    "translate": "enchantment.perfectparry.extended_parry"
+  },
+"supported_items": "#perfectparry:parry_shields",
+"primary_items": "#perfectparry:parry_shields",
+  "weight": 8,
+  "max_level": 3,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "offhand"
+  ],
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 1.0,
+          "per_level_above_first": 3.0
+        },
+        "attribute": "perfectparry:parry_window",
+        "id": "perfectparry:extended_parry_bonus",
+        "operation": "add_value"
+      }
+    ]
+  }
+}

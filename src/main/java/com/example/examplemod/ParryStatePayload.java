@@ -1,0 +1,29 @@
+
+package com.example.examplemod;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+
+public record ParryStatePayload(int cooldownTicks) implements CustomPacketPayload {
+
+    public static final Type<ParryStatePayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(
+                    ExampleMod.MODID,
+                    "parry_state"
+            ));
+
+    public static final StreamCodec<ByteBuf, ParryStatePayload> STREAM_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.VAR_INT,
+                    ParryStatePayload::cooldownTicks,
+                    ParryStatePayload::new
+            );
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

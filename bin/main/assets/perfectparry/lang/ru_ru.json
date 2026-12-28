@@ -1,0 +1,13 @@
+{
+  "tooltip.perfectparry.shield_protection": "Блок: %1$s%%",
+  "attributes.perfectparry.parry_window": "Окно парирования",
+  "attributes.perfectparry.shield_protection": "Защита щита",
+  "attributes.perfectparry.parry_damage": "Урон парирования",
+  "attributes.perfectparry.parry_strength": "Сила парирования",
+  "attributes.perfectparry.stun_chance": "Шанс оглушения",
+  "enchantment.perfectparry.knockback_parry": "Отбрасывание",
+  "enchantment.perfectparry.explosive_block": "Взрывной",
+  "enchantment.perfectparry.crushing_descent": "Сокрушительное падение",
+  "enchantment.perfectparry.shield_charge": "Щитовой натиск",
+  "enchantment.perfectparry.extended_parry": "Продленное окно"
+}
